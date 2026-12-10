@@ -1,0 +1,97 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "dependencyDashboard": true,
+  "timezone": "America/Halifax",
+  "baseBranches": [
+    "main"
+  ],
+  "forkProcessing": "disabled",
+  "enabledManagers": [
+    "nuget",
+    "github-actions"
+  ],
+  "semanticCommits": "disabled",
+  "labels": [
+    "dependencies",
+    "renovate"
+  ],
+  "schedule": [
+    "* 18-21 * * 1"
+  ],
+  "automergeSchedule": [
+    "* 18-21 * * *"
+  ],
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "prConcurrentLimit": 3,
+  "prHourlyLimit": 1,
+  "branchConcurrentLimit": 5,
+  "rebaseWhen": "conflicted",
+  "automerge": true,
+  "automergeType": "pr",
+  "platformAutomerge": true,
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "schedule": [
+      "* 18-21 * * *"
+    ],
+    "minimumReleaseAge": null,
+    "internalChecksFilter": "none",
+    "prCreation": "immediate",
+    "labels": [
+      "dependencies",
+      "security"
+    ],
+    "commitMessagePrefix": "security:",
+    "dependencyDashboardApproval": false
+  },
+  "ignorePaths": [
+    "**/bin/**",
+    "**/obj/**",
+    "**/node_modules/**"
+  ],
+  "packageRules": [
+    {
+      "description": "No unattended majors. Surface on the dependency dashboard for a human to approve.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "dependencyDashboardApproval": true,
+      "automerge": false,
+      "labels": [
+        "dependencies",
+        "renovate",
+        "major-update"
+      ]
+    },
+    {
+      "description": "Everything NuGet, non-major: one grouped maintenance PR.",
+      "matchManagers": [
+        "nuget"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "nuget non-major",
+      "groupSlug": "nuget-non-major"
+    },
+    {
+      "description": "GitHub Actions, non-major and digest pins: one grouped PR.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "groupName": "github actions",
+      "groupSlug": "github-actions"
+    }
+  ]
+}

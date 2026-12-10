@@ -12,6 +12,14 @@ int builds_per_hour = townsuite.is_publishing_branch() ? 1 : 1000
 // repository. TownSuite/TownSuite.IssueTracker#16449.
 int job_timeout = townsuite.job_timeout_minutes()
 
+// Jenkins builds every PR twice: pr-head (the branch tip) and pr-merge (the tip merged into main,
+// and the check branch protection requires). For Renovate PRs the head build adds nothing, so end
+// it before the pipeline starts.
+if (env.BRANCH_NAME?.endsWith('-head') && (env.CHANGE_BRANCH ?: '').startsWith('renovate/')) {
+    echo "Skipping ${env.BRANCH_NAME}: the pr-merge build covers this Renovate PR."
+    return
+}
+
 pipeline {
     agent none
     options {
@@ -132,6 +140,20 @@ pipeline {
                                             townsuite.archiveWithRetryAndLock('build/*.zip,build/*.SHA256SUMS,build/*.sig,build/*.txt', 3)
                                         }
                                     }
+                                }
+                            }
+                        }
+                        stage('AI Code Review') {
+                            when {
+                                // Pull request builds only: the review needs a pull request to read and comment on.
+                                // Renovate PRs are version bumps; there is nothing for the reviewer to assess.
+                                expression { return env.BRANCH_NAME.startsWith('PR-') && !(env.CHANGE_BRANCH ?: '').startsWith('renovate/') }
+                            }
+                            // On an LXC agent of its own, which townsuite.ai_code_review() starts and stops. No agent
+                            // here: the helper places itself. It keeps the review advisory (unstable, never failed).
+                            steps {
+                                script {
+                                    townsuite.ai_code_review()
                                 }
                             }
                         }
