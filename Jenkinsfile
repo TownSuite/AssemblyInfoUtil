@@ -12,14 +12,6 @@ int builds_per_hour = townsuite.is_publishing_branch() ? 1 : 1000
 // repository. TownSuite/TownSuite.IssueTracker#16449.
 int job_timeout = townsuite.job_timeout_minutes()
 
-// Jenkins builds every PR twice: pr-head (the branch tip) and pr-merge (the tip merged into main,
-// and the check branch protection requires). For Renovate PRs the head build adds nothing, so end
-// it before the pipeline starts.
-if (env.BRANCH_NAME?.endsWith('-head') && (env.CHANGE_BRANCH ?: '').startsWith('renovate/')) {
-    echo "Skipping ${env.BRANCH_NAME}: the pr-merge build covers this Renovate PR."
-    return
-}
-
 pipeline {
     agent none
     options {
